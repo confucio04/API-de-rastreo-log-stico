@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from ..database import get_session
 from ..models import Envio, Cliente, EstadoEnvio
 from ..schemas import EnvioCreate, EnvioRead, EnvioUpdate, CambioEstado
+from ..auth import get_current_user
 
 router = APIRouter(prefix="/envios", tags=["Envíos"])
 
@@ -28,7 +29,11 @@ def obtener_envio(envio_id: int, session: Session = Depends(get_session)):
 
 
 @router.post("/", response_model=EnvioRead, status_code=201)
-def crear_envio(envio: EnvioCreate, session: Session = Depends(get_session)):
+def crear_envio(
+    envio: EnvioCreate,
+    session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
+):
     cliente = session.get(Cliente, envio.cliente_id)
     if not cliente:
         raise HTTPException(status_code=404, detail="Cliente no encontrado")
@@ -44,6 +49,7 @@ def actualizar_envio(
     envio_id: int,
     datos: EnvioUpdate,
     session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
 ):
     envio = session.get(Envio, envio_id)
     if not envio:
@@ -62,6 +68,7 @@ def cambiar_estado(
     envio_id: int,
     cambio: CambioEstado,
     session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
 ):
     envio = session.get(Envio, envio_id)
     if not envio:
@@ -82,6 +89,7 @@ def cambiar_estado(
 def eliminar_envio(
     envio_id: int,
     session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
 ):
     envio = session.get(Envio, envio_id)
     if not envio:

@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from ..database import get_session
 from ..models import Cliente
 from ..schemas import ClienteCreate, ClienteRead
+from ..auth import get_current_user
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 
@@ -21,7 +22,11 @@ def obtener_cliente(cliente_id: int, session: Session = Depends(get_session)):
 
 
 @router.post("/", response_model=ClienteRead, status_code=201)
-def crear_cliente(cliente: ClienteCreate, session: Session = Depends(get_session)):
+def crear_cliente(
+    cliente: ClienteCreate,
+    session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
+):
     db_cliente = Cliente.model_validate(cliente)
     session.add(db_cliente)
     session.commit()
