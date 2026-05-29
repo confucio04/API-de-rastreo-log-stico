@@ -15,13 +15,30 @@ TRANSICIONES_VALIDAS = {
 }
 
 
-@router.get("/", response_model=list[EnvioRead])
+@router.get(
+    "/",
+    response_model=list[EnvioRead],
+    summary="Listar todos los envíos",
+)
 def listar_envios(session: Session = Depends(get_session)):
+    """
+    Retorna la lista completa de envíos registrados en el sistema.
+    Los envíos se muestran con su estado actual.
+    """
     return session.exec(select(Envio)).all()
 
 
-@router.get("/{envio_id}", response_model=EnvioRead)
+@router.get(
+    "/{envio_id}",
+    response_model=EnvioRead,
+    summary="Obtener un envío por ID",
+    responses={404: {"description": "Envío no encontrado"}},
+)
 def obtener_envio(envio_id: int, session: Session = Depends(get_session)):
+    """
+    Retorna los detalles de un envío específico por su ID.
+    Incluye el estado actual y la información de origen y destino.
+    """
     envio = session.get(Envio, envio_id)
     if not envio:
         raise HTTPException(status_code=404, detail="Envío no encontrado")

@@ -5,6 +5,17 @@ from fastapi.exceptions import RequestValidationError
 from .database import create_db_and_tables
 from .routers import envios, clientes, auth
 
+tags_metadata = [
+    {
+        "name": "Envíos",
+        "description": "Gestión de envíos: crear, consultar, actualizar estado y eliminar.",
+    },
+    {
+        "name": "Clientes",
+        "description": "Registro y consulta de clientes del sistema Cargo Track.",
+    },
+]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -14,9 +25,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Cargo Track API",
-    description="API para gestión de envíos logísticos",
+    description="API REST para gestión de envíos logísticos de Cargo Track",
     version="1.0.0",
     lifespan=lifespan,
+    openapi_tags=tags_metadata,
 )
 
 
