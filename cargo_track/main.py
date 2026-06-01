@@ -3,7 +3,14 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from .database import create_db_and_tables
-from .routers import envios, clientes, auth
+from .routers import envios, clientes, auth, conductores
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
 
 tags_metadata = [
     {
@@ -14,14 +21,11 @@ tags_metadata = [
         "name": "Clientes",
         "description": "Registro y consulta de clientes del sistema Cargo Track.",
     },
+    {
+        "name": "Conductores",
+        "description": "Registro y consulta de conductores.",
+    },
 ]
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    create_db_and_tables()
-    yield
-
 
 app = FastAPI(
     title="Cargo Track API",
@@ -71,6 +75,7 @@ async def server_error_handler(request: Request, exc):
 app.include_router(auth.router)
 app.include_router(clientes.router)
 app.include_router(envios.router)
+app.include_router(conductores.router)
 
 
 @app.get("/")
