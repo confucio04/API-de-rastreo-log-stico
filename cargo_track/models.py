@@ -1,7 +1,7 @@
 from typing import Optional, List
 from enum import Enum
 from sqlmodel import SQLModel, Field, Relationship
-
+from datetime import datetime
 
 class EstadoEnvio(str, Enum):
     PENDIENTE = "PENDIENTE"
@@ -60,3 +60,10 @@ class Ruta(SQLModel, table=True):
     conductores: List[Conductor] = Relationship(
         back_populates="rutas", link_model=ConductorRuta
     )
+
+class HistorialEstado(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    envio_id: int = Field(foreign_key="envio.id")
+    estado: EstadoEnvio
+    fecha: datetime = Field(default_factory=datetime.utcnow)
+    nota: Optional[str] = Field(default=None)
